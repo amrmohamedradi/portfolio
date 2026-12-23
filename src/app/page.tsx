@@ -8,10 +8,10 @@ import { StackFilter } from "@/components/stack-filter";
 import { TownStage } from "@/components/town-stage";
 import { experience, profile, projects, type Slug } from "@/content/site";
 
-const controls: Record<Slug, React.ReactNode> = {
-  orderflow: <OrderControls />,
-  vertex: <SearchControls />,
-  byway: <RoleControls />,
+const controls: Record<Slug, React.ComponentType<{ short: string }>> = {
+  orderflow: OrderControls,
+  vertex: SearchControls,
+  byway: RoleControls,
 };
 
 export default function Home() {
@@ -26,8 +26,8 @@ export default function Home() {
           <main id="main" className="relative">
             {/* The town reads data-view to know where the camera should be. */}
             <section id="home" data-view="home" className="on-sea h-svh min-h-[34rem]">
-              <div className="shell pointer-events-none grid gap-x-10 gap-y-5 pt-[clamp(5.5rem,12svh,7.5rem)] lg:grid-cols-[1fr_24rem]">
-                <h1 className="land text-[min(12vw,4.25rem)] lg:text-[clamp(3.25rem,min(6.3vw,11svh),5.75rem)]" data-text>
+              <div className="shell pointer-events-none grid gap-x-10 gap-y-5 pt-[clamp(5.5rem,12svh,7.5rem)] md:landscape:compact:grid-cols-[1fr_20rem] lg:grid-cols-[1fr_24rem]">
+                <h1 className="land text-[min(12vw,15svh,4.25rem)] lg:text-[clamp(3.25rem,min(6.3vw,11svh),5.75rem)]" data-text>
                   Hi, I’m Amr. <br />I build web apps <br />end to end.
                 </h1>
                 <div className="lg:pt-3" data-text>
@@ -44,29 +44,44 @@ export default function Home() {
               </div>
             </section>
 
-            {projects.map((project, i) => (
-              <section key={project.slug} id={project.slug} data-view={project.slug} className="relative h-[190svh] scroll-mt-[-46svh]">
-                <div className="pointer-events-none sticky top-0 flex h-svh items-end pb-4 md:items-center md:pb-0">
-                  <div className="shell">
-                    <article data-solid className={`card pointer-events-auto w-full p-5 md:w-[27rem] md:p-8 ${i % 2 ? "md:ml-auto" : ""}`}>
-                      <h2 className="text-[clamp(2.2rem,4vw,3.4rem)]">{project.name}</h2>
-                      <p className="mt-3 max-md:text-base max-md:leading-snug">{project.summary}</p>
-                      {controls[project.slug]}
-                      <div className="mt-3 flex flex-wrap gap-x-6">
-                        <Link href={`/work/${project.slug}`} className="link">
-                          How it is built
-                        </Link>
-                        {project.links.slice(0, 1).map((link) => (
-                          <a key={link.href} href={link.href} className="link">
+            {projects.map((project, i) => {
+              const Controls = controls[project.slug];
+              const [link] = project.links;
+              return (
+                <section key={project.slug} id={project.slug} data-view={project.slug} className="relative h-[190svh] scroll-mt-[-46svh]">
+                  <div className="pointer-events-none sticky top-0 flex h-svh items-end compact:pb-3 roomy:items-center">
+                    <div className="shell compact:w-[min(100%-1.5rem,76rem)]">
+                      <article
+                        data-solid
+                        className={`card pointer-events-auto w-full compact:rounded-3xl compact:px-4 compact:pt-2 compact:pb-4 md:w-[27rem] compact:portrait:mx-auto roomy:p-8 ${i % 2 ? "md:ml-auto" : ""}`}
+                      >
+                        <div className="flex items-center justify-between gap-3">
+                          <h2 className="text-[clamp(2.2rem,4vw,3.4rem)] compact:text-[1.65rem]">{project.name}</h2>
+                          <div className="flex gap-x-4 text-[0.9375rem] roomy:hidden">
+                            <Link href={`/work/${project.slug}`} className="link" aria-label={`How ${project.name} is built`}>
+                              Details
+                            </Link>
+                            <a href={link.href} className="link" aria-label={`${project.name}: ${link.label}`}>
+                              {link.label.split(" and ")[0]}
+                            </a>
+                          </div>
+                        </div>
+                        <p className="mt-3 compact:hidden">{project.summary}</p>
+                        <Controls short={project.short} />
+                        <div className="mt-3 flex flex-wrap gap-x-6 compact:hidden">
+                          <Link href={`/work/${project.slug}`} className="link">
+                            How it is built
+                          </Link>
+                          <a href={link.href} className="link">
                             {link.label}
                           </a>
-                        ))}
-                      </div>
-                    </article>
+                        </div>
+                      </article>
+                    </div>
                   </div>
-                </div>
-              </section>
-            ))}
+                </section>
+              );
+            })}
 
             <div data-cover data-solid className="relative rounded-[clamp(2rem,5vw,4.5rem)] bg-paper">
               <section id="stack" className="shell pt-24 pb-20 md:pt-36 md:pb-28">

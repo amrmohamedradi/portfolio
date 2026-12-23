@@ -27,6 +27,8 @@ export type Project = {
   name: string;
   kind: string;
   summary: string;
+  /** One line for phones. */
+  short: string;
   highlights: string[];
   stack: string;
   links: { label: string; href: string }[];
@@ -42,6 +44,7 @@ export const projects: Project[] = [
     kind: "Microservices order system",
     summary:
       "Three .NET services process an order through RabbitMQ. If the message broker goes down, orders are still accepted and finish by themselves later.",
+    short: "Place an order. Stop RabbitMQ, and it still arrives later.",
     highlights: [
       "A saga reserves stock, sends the email, then confirms, and undoes the earlier steps if one fails",
       "Retrying a request never creates a second order",
@@ -80,6 +83,7 @@ export const projects: Project[] = [
     kind: "Learning platform with video search",
     summary:
       "Ask a question in plain English and Vertex opens the lesson video at the second the topic is taught.",
+    short: "Ask a question and land on the second it is taught.",
     highlights: [
       "Search ranks lessons and the moments inside them",
       "Accounts, saved courses and lesson progress",
@@ -117,6 +121,7 @@ export const projects: Project[] = [
     kind: "E-learning marketplace",
     summary:
       "A course marketplace built end to end: a React front end and the ASP.NET Core API behind it, both deployed.",
+    short: "A course marketplace. Each stall is one API rule.",
     highlights: [
       "Catalogue, cart, checkout and an admin dashboard",
       "Sign in by email, Google or Facebook, with JWT and refresh tokens",
@@ -153,11 +158,11 @@ export const projects: Project[] = [
 
 /** Access rules written on the Byway API controllers. */
 export const bywayRules = [
-  { action: "Browse courses", route: "GET /api/course", guest: true, user: true, admin: true },
-  { action: "Add to cart", route: "POST /api/cart/{courseId}", guest: false, user: true, admin: false },
-  { action: "Check out", route: "POST /api/order/checkout", guest: false, user: true, admin: true },
-  { action: "Create a course", route: "POST /api/course", guest: false, user: false, admin: true },
-  { action: "Open the dashboard", route: "GET /api/dashboard", guest: false, user: false, admin: true },
+  { action: "Browse courses", short: "Browse", route: "GET /api/course", guest: true, user: true, admin: true },
+  { action: "Add to cart", short: "Cart", route: "POST /api/cart/{courseId}", guest: false, user: true, admin: false },
+  { action: "Check out", short: "Pay", route: "POST /api/order/checkout", guest: false, user: true, admin: true },
+  { action: "Create a course", short: "Create", route: "POST /api/course", guest: false, user: false, admin: true },
+  { action: "Open the dashboard", short: "Stats", route: "GET /api/dashboard", guest: false, user: false, admin: true },
 ];
 
 /** Results returned by the live Vertex search. */

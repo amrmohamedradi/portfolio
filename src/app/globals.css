@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Phones and upright tablets: small project cards, so the town stays in view. */
+@custom-variant compact (@media (width < 48rem) or (height < 35rem) or (aspect-ratio < 9/10));
+@custom-variant roomy (@media (width >= 48rem) and (height >= 35rem) and (aspect-ratio >= 9/10));
+
 /*
   Colours and fonts for the page. The colours inside the 3D town are in
   src/world/kit.ts (the list called C).

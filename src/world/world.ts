@@ -334,6 +334,16 @@ export function createWorld(canvas: HTMLCanvasElement, options: { font: string; 
       const free = Math.max(innerHeight - under, 120);
       room[name] = { shift: (under + free / 2) / h - 0.5, dist: (TOWN_HEIGHT * h) / free / 2 / tan };
     });
+    // On phones each building sits in the space between the navbar and its card.
+    const bar = document.querySelector("header [data-solid]")?.getBoundingClientRect().height ?? 0;
+    document.querySelectorAll<HTMLElement>("[data-view] article").forEach((card) => {
+      const name = card.closest<HTMLElement>("[data-view]")!.dataset.view!;
+      delete room[name];
+      if (!phone()) return;
+      const screen = card.closest(".sticky")!.getBoundingClientRect();
+      const free = Math.max(card.getBoundingClientRect().top - screen.top - bar, 120);
+      room[name] = { shift: (bar + free / 2) / h - 0.5, dist: (SHOTS[name].tall * h) / free / 2 / tan };
+    });
     dirty = true;
   }
 
