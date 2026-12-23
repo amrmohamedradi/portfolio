@@ -1,0 +1,449 @@
+@import "tailwindcss";
+
+/*
+  Colours and fonts for the page. The colours inside the 3D town are in
+  src/world/kit.ts (the list called C).
+*/
+@theme {
+  --color-*: initial;
+  --color-sea: oklch(74.5% 0.125 236);
+  --color-foam: oklch(94% 0.035 225);
+  --color-paper: oklch(98.6% 0.008 85);
+  --color-ink: oklch(28.5% 0.095 268);
+  --color-muted: oklch(46% 0.06 265);
+  --color-tomato: oklch(60% 0.2 30);
+  --color-brick: oklch(52% 0.185 30);
+  --color-sun: oklch(86% 0.16 85);
+  --color-leaf: oklch(50% 0.13 148);
+  --color-blue: oklch(54% 0.21 262);
+  --color-pink: oklch(80% 0.12 5);
+  --color-white: oklch(99.4% 0.004 85);
+
+  --font-sans: var(--font-onest), system-ui, sans-serif;
+  --font-toy: var(--font-bagel), system-ui, sans-serif;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-sea);
+    color: var(--color-ink);
+    scroll-padding-top: 6rem;
+  }
+  body {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  .toy {
+    font-family: var(--font-toy);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  h3 {
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px var(--color-white);
+  }
+  ::selection {
+    background: var(--color-sun);
+    color: var(--color-ink);
+  }
+}
+
+@utility shell {
+  width: min(100% - 2.5rem, 76rem);
+  margin-inline: auto;
+}
+
+/* Solid toy buttons: they sit on an edge and press down into it. */
+@utility btn {
+  --edge: oklch(28.5% 0.095 268 / 0.28);
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.6rem clamp(0.9rem, 3.6vw, 1.35rem);
+  border-radius: 0.95rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  box-shadow: 0 4px 0 var(--edge);
+  transition:
+    transform 130ms var(--ease-out),
+    box-shadow 130ms var(--ease-out),
+    background-color 160ms ease;
+  &:active {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 var(--edge);
+  }
+}
+
+@utility btn-main {
+  background: var(--color-brick);
+  color: var(--color-white);
+  --edge: oklch(38% 0.14 30);
+  @media (hover: hover) {
+    &:hover {
+      background: oklch(55.5% 0.195 30);
+    }
+  }
+}
+
+@utility btn-plain {
+  background: var(--color-white);
+  color: var(--color-ink);
+  @media (hover: hover) {
+    &:hover {
+      background: var(--color-foam);
+    }
+  }
+}
+
+@utility btn-sun {
+  background: var(--color-sun);
+  color: var(--color-ink);
+  --edge: oklch(66% 0.15 75);
+  @media (hover: hover) {
+    &:hover {
+      background: oklch(89.5% 0.14 88);
+    }
+  }
+}
+
+@utility btn-tint {
+  background: var(--color-foam);
+  color: var(--color-ink);
+  @media (hover: hover) {
+    &:hover {
+      background: oklch(90% 0.05 228);
+    }
+  }
+  &[aria-pressed="true"] {
+    background: var(--color-ink);
+    color: var(--color-white);
+    transform: translateY(4px);
+    box-shadow: none;
+  }
+}
+
+@utility link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  font-weight: 700;
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.28em;
+  text-decoration-color: color-mix(in oklch, currentColor 35%, transparent);
+  transition: text-decoration-color 160ms ease;
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/*
+  The navbar: a sign hanging from the top edge, with a road along the bottom.
+  At night it turns navy and the van puts its lights on.
+*/
+.plate {
+  --plate: var(--color-white);
+  --plate-text: var(--color-ink);
+  --plate-tint: var(--color-foam);
+  --road: oklch(46% 0.075 272);
+  --road-line: oklch(99.4% 0.004 85 / 0.75);
+  background: var(--plate);
+  color: var(--plate-text);
+  border-radius: 0 0 1.25rem 1.25rem;
+  box-shadow: 0 4px 0 oklch(28.5% 0.095 268 / 0.22);
+  transition:
+    background-color 500ms ease,
+    color 500ms ease;
+}
+html[data-night="yes"] .plate {
+  --plate: oklch(35% 0.115 268);
+  --plate-text: var(--color-white);
+  --plate-tint: oklch(44% 0.125 267);
+  --road: oklch(22% 0.07 268);
+  --road-line: oklch(86% 0.16 85 / 0.8);
+  box-shadow: 0 4px 0 oklch(16% 0.06 268 / 0.6);
+}
+
+@utility nav-item {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  border-radius: 0.8rem;
+  padding-inline: 0.85rem;
+  font-weight: 700;
+  transition: background-color 160ms ease;
+  &[aria-current] {
+    background: var(--plate-tint);
+  }
+  &:active {
+    background: var(--plate-tint);
+  }
+  @media (hover: hover) {
+    &:hover {
+      background: var(--plate-tint);
+    }
+  }
+}
+.nav-arrow {
+  transition: transform 200ms var(--ease-out);
+}
+header:has(#projects-menu:popover-open) .nav-arrow {
+  transform: rotate(180deg);
+}
+
+.nav-road {
+  position: relative;
+  height: 1.5rem;
+  border-radius: 0 0 1.25rem 1.25rem;
+  background: var(--road);
+  transition: background-color 500ms ease;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: calc(50% - 1px) 1.1rem auto;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, var(--road-line) 0 12px, transparent 12px 24px);
+  }
+}
+.nav-van {
+  position: absolute;
+  bottom: 3px;
+  left: 0;
+  height: 1.375rem;
+  aspect-ratio: 46 / 24;
+  opacity: 0;
+  transform: translateX(var(--x, 0));
+  transition: transform var(--time, 0ms) var(--ease-in-out);
+  & > svg {
+    transform: scaleX(var(--dir, 1));
+    transition: transform 180ms var(--ease-out);
+  }
+}
+.nav-wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: rotate(calc(var(--spin, 0deg) * var(--dir, 1)));
+  transition: transform var(--time, 0ms) var(--ease-in-out);
+}
+.nav-beam {
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+html[data-night="yes"] .nav-beam {
+  opacity: 0.55;
+}
+.nav-parcel {
+  transition: transform 260ms var(--ease-out);
+  @starting-style {
+    transform: translateY(-14px);
+  }
+}
+
+/* The project buildings in the menus */
+.street {
+  --lot: 7.5rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, var(--lot)));
+  justify-content: center;
+  background: linear-gradient(var(--color-white) 0 4.6rem, oklch(78% 0.17 137) 4.6rem);
+}
+.street-lot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  justify-items: center;
+  padding: 0.9rem 0.6rem 0;
+  text-align: center;
+  outline-offset: -4px;
+  & > span {
+    margin: 0.55rem 0 0.8rem;
+    padding: 0.42rem 0.6rem 0.36rem;
+    border-radius: 0.6rem;
+    font-size: 0.95rem;
+  }
+  &[aria-current] > span {
+    background: var(--color-ink);
+    color: var(--color-white);
+  }
+}
+.building {
+  transform-origin: bottom;
+  transition: transform 220ms var(--ease-out);
+}
+.street-lot:active .building {
+  transform: scaleY(0.94);
+}
+@media (hover: hover) {
+  .street-lot:hover .building {
+    transform: translateY(-5px);
+  }
+}
+
+/* Text that sits straight on the sea turns white at night. */
+.on-sea {
+  transition: color 500ms ease;
+}
+html[data-night="yes"] .on-sea {
+  color: var(--color-white);
+}
+
+.card {
+  background: var(--color-white);
+  border-radius: 1.75rem;
+  box-shadow:
+    0 6px 0 oklch(28.5% 0.095 268 / 0.16),
+    0 28px 50px -24px oklch(28.5% 0.095 268 / 0.5);
+}
+
+.shot {
+  width: 100%;
+  height: auto;
+  border-radius: clamp(12px, 1.8vw, 24px);
+  box-shadow: 0 30px 60px -34px oklch(28.5% 0.095 268 / 0.6);
+}
+
+/* The hero text drops in like stickers. */
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(26px) rotate(var(--r, -1.5deg)) scale(0.96);
+  }
+}
+.land {
+  animation: land 760ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+}
+@supports (animation-timeline: view()) {
+  .rise {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 42%;
+  }
+}
+
+/* Phone menu */
+.menu {
+  position: fixed;
+  inset: 0 0 auto auto;
+  width: min(100%, 22rem);
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-ink);
+  opacity: 0;
+  transform: translateY(-14px);
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 260ms var(--ease-out),
+    overlay 260ms allow-discrete,
+    display 260ms allow-discrete;
+  &:popover-open {
+    opacity: 1;
+    transform: none;
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-14px);
+    }
+  }
+}
+
+/* The projects menu on wide screens opens under its button. */
+.menu-projects {
+  inset: 5.6rem auto auto clamp(1rem, calc(var(--left, 50vw) - 11.75rem), calc(100vw - 24.5rem));
+  width: 23.5rem;
+}
+.menu-projects .street {
+  padding-inline: 0.5rem;
+}
+
+/* Page changes */
+::view-transition-group(.morph) {
+  animation-duration: 520ms;
+  animation-timing-function: var(--ease-in-out);
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+::view-transition-old(.page) {
+  animation: page-out 160ms ease both;
+}
+::view-transition-new(.page) {
+  animation: page-in 420ms var(--ease-out) 90ms both;
+}
+::view-transition-group(site-header) {
+  z-index: 10;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .land,
+  .rise,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  .btn,
+  .menu,
+  .plate,
+  .nav-van,
+  .nav-van *,
+  .nav-arrow,
+  .building,
+  .on-sea {
+    transition-duration: 1ms;
+  }
+}
+
+/* OrderFlow simulation */
+.order-bar > span {
+  transform-origin: left;
+  transition: transform 520ms var(--ease-in-out);
+}
+.order-row {
+  transition:
+    opacity 260ms ease,
+    transform 380ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
