@@ -5,10 +5,9 @@ import { useTown } from "@/world/store";
 
 /**
  * The little van on the road under the navbar. It parks under the link of the
- * section on screen. On phones there are no links, so it drives along the road
- * as the visitor moves through the page.
+ * section on screen.
  */
-export function NavVan({ stop, progress }: { stop: string; progress: number }) {
+export function NavVan({ stop }: { stop: string }) {
   const van = useRef<HTMLDivElement>(null);
   const at = useRef<number | null>(null);
   const { stage } = useTown();
@@ -19,13 +18,14 @@ export function NavVan({ stop, progress }: { stop: string; progress: number }) {
     if (!el || !road) return;
 
     const park = (drive: boolean) => {
+      if (!road.offsetWidth) return;
       const box = road.getBoundingClientRect();
       const link = road.parentElement!.querySelector<HTMLElement>(`[data-stop="${stop}"]`);
-      const seen = link && link.offsetWidth > 0 && matchMedia("(min-width: 768px)").matches;
+      const seen = link && link.offsetWidth > 0;
       const half = el.offsetWidth / 2;
       const target = seen
         ? link.getBoundingClientRect().left - box.left + link.offsetWidth / 2 - half
-        : 14 + (box.width - 28 - half * 2) * progress;
+        : 14;
       const x = Math.round(target);
       const from = at.current ?? x;
       if (x !== from) el.style.setProperty("--dir", x < from ? "-1" : "1");
@@ -46,7 +46,7 @@ export function NavVan({ stop, progress }: { stop: string; progress: number }) {
     });
     watch.observe(road);
     return () => watch.disconnect();
-  }, [stop, progress]);
+  }, [stop]);
 
   return (
     <div ref={van} className="nav-van" aria-hidden="true">

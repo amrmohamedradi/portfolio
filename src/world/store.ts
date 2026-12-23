@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { vertexHits, type Slug } from "@/content/site";
 
 /*
   The small state shared by the page and the 3D town.
@@ -9,6 +10,9 @@ export const STAGES = ["Picked up", "Stock reserved", "Email sent", "Confirmed"]
 const LAST = STAGES.length - 1;
 
 export type Role = "guest" | "user" | "admin";
+
+/** The button on phones goes through the roles in this order. */
+export const NEXT_ROLE: Record<Role, Role> = { guest: "user", user: "admin", admin: "guest" };
 
 export type TownState = {
   /** The 3D town is running. False means the page shows the still picture. */
@@ -78,6 +82,13 @@ export const town = {
         ? `Order ${sent} is saved in the outbox. The van is on its way.`
         : `RabbitMQ is down. Order ${sent} is still accepted and waits in the outbox.`,
     });
+  },
+
+  /** One tap on a building, or on its button on phones. */
+  play(slug: Slug) {
+    if (slug === "orderflow") town.placeOrder();
+    if (slug === "vertex") set({ hit: (state.hit + 1) % vertexHits.length });
+    if (slug === "byway") set({ role: NEXT_ROLE[state.role] });
   },
 
   toggleBroker() {

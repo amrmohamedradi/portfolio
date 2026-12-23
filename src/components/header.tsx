@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { profile, projects, type Slug } from "@/content/site";
-import { MobileMenu } from "./mobile-menu";
 import { NavVan } from "./nav-van";
+import { PhoneBar } from "./phone/bar";
 import { ProjectStreet } from "./project-street";
 
 export const navLinks = [
@@ -35,9 +35,23 @@ function usePlace(fixed?: Slug) {
   return place;
 }
 
+/** True while the white part of the page is behind the top of the window. */
+function usePaper(always: boolean) {
+  const [paper, setPaper] = useState(always);
+  useEffect(() => {
+    const cover = document.querySelector("[data-cover]");
+    if (always || !cover) return;
+    const top = new IntersectionObserver(([e]) => setPaper(e.isIntersecting), { rootMargin: "-8px 0px -94% 0px" });
+    top.observe(cover);
+    return () => top.disconnect();
+  }, [always]);
+  return paper;
+}
+
 /** Pass `project` on a project page, so the van waits under Projects. */
 export function Header({ children, project }: { children?: React.ReactNode; project?: Slug }) {
   const place = usePlace(project);
+  const paper = usePaper(!!project);
   const inProjects = slugs.includes(place);
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -48,14 +62,16 @@ export function Header({ children, project }: { children?: React.ReactNode; proj
   };
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-40" style={{ viewTransitionName: "site-header" }}>
-      <div className="plate pointer-events-auto md:mx-auto md:w-[min(100%-2.5rem,76rem)]" data-solid>
-        <div className="flex h-13 items-center gap-1 px-2 md:h-14 md:px-3">
-          <Link href="/#home" data-stop="home" className="toy mr-auto flex min-h-11 items-center px-3 text-xl whitespace-nowrap max-[359px]:px-2 max-[359px]:text-base">
+    <>
+    <PhoneBar place={place} paper={paper} />
+    <header className="compact:hidden pointer-events-none fixed inset-x-0 top-0 z-40" style={{ viewTransitionName: "site-header" }}>
+      <div className="plate pointer-events-auto mx-auto w-[min(100%-2.5rem,76rem)]" data-solid>
+        <div className="flex h-14 items-center gap-1 px-3">
+          <Link href="/#home" data-stop="home" className="toy mr-auto flex min-h-11 items-center px-3 text-xl whitespace-nowrap">
             {profile.firstName} {profile.lastName}
           </Link>
 
-          <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+          <nav aria-label="Main" className="flex items-center gap-1">
             <button ref={button} type="button" popoverTarget="projects-menu" data-stop="projects" aria-current={inProjects ? "true" : undefined} className="nav-item cursor-pointer gap-1.5">
               Projects
               <svg viewBox="0 0 12 12" className="nav-arrow size-3" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -70,14 +86,13 @@ export function Header({ children, project }: { children?: React.ReactNode; proj
           </nav>
 
           {children}
-          <a href={profile.cv} className="btn btn-sun min-h-10 whitespace-nowrap px-4 py-1.5 max-[379px]:hidden md:ml-1">
+          <a href={profile.cv} className="btn btn-sun min-h-10 whitespace-nowrap px-4 py-1.5 ml-1">
             My CV
           </a>
-          <MobileMenu links={navLinks} cv={profile.cv} place={place} />
         </div>
 
         <div className="nav-road">
-          <NavVan stop={inProjects ? "projects" : place} progress={places.indexOf(place) / (places.length - 1)} />
+          <NavVan stop={inProjects ? "projects" : place} />
         </div>
       </div>
 
@@ -87,5 +102,6 @@ export function Header({ children, project }: { children?: React.ReactNode; proj
         </div>
       </div>
     </header>
+    </>
   );
 }

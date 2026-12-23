@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { bywayRules, vertexHits } from "@/content/site";
+import { bywayRules, vertexHits, type Slug } from "@/content/site";
 import { C, makeMaterials, ribbon, roundedLoop } from "./kit";
 import { town as store } from "./store";
 import { buildTown, roadPath, type Piece } from "./town";
@@ -8,15 +8,17 @@ import { buildTown, roadPath, type Piece } from "./town";
   Camera shots. Every <section data-view="name"> on the page has one.
   fit: how many units of the town must be visible across the free space.
   shift: where the subject sits on screen, as a share of the screen size.
+  phone: the same as fit, for phones. There the town sits between the title
+  and the buttons, so it needs no shift.
 */
-type Shot = { at: [number, number, number]; turn: number; tilt: number; fit: number; tall: number; shift: [number, number]; phone: { fit: number; shift: [number, number] } };
+type Shot = { at: [number, number, number]; turn: number; tilt: number; fit: number; tall: number; shift: [number, number]; phone: number };
 
 const SHOTS: Record<string, Shot> = {
-  home: { at: [0, 0.6, 0.2], turn: 0.36, tilt: 0.5, fit: 41, tall: 26, shift: [0, 0.22], phone: { fit: 25, shift: [0, 0.2] } },
-  orderflow: { at: [-6.5, 1, -4], turn: 0.5, tilt: 0.42, fit: 29, tall: 14, shift: [0.2, 0.02], phone: { fit: 14, shift: [0, -0.22] } },
-  vertex: { at: [0.2, 2.9, -9.2], turn: -0.2, tilt: 0.3, fit: 20, tall: 10, shift: [-0.2, 0.02], phone: { fit: 11, shift: [0, -0.22] } },
-  byway: { at: [10.6, 1.5, -7.6], turn: -0.12, tilt: 0.42, fit: 18, tall: 9, shift: [0.2, 0.02], phone: { fit: 11, shift: [0, -0.26] } },
-  contact: { at: [0.4, 1.4, 1.6], turn: -0.36, tilt: 0.44, fit: 38, tall: 24, shift: [0, 0.22], phone: { fit: 19, shift: [0, 0.24] } },
+  home: { at: [0, 0.6, 0.2], turn: 0.36, tilt: 0.5, fit: 41, tall: 26, shift: [0, 0.22], phone: 25 },
+  orderflow: { at: [-6.5, 1, -4], turn: 0.5, tilt: 0.42, fit: 29, tall: 14, shift: [0.2, 0.02], phone: 14 },
+  vertex: { at: [0.2, 2.9, -9.2], turn: -0.2, tilt: 0.3, fit: 20, tall: 10, shift: [-0.2, 0.02], phone: 11 },
+  byway: { at: [10.6, 1.5, -7.6], turn: -0.12, tilt: 0.42, fit: 18, tall: 9, shift: [0.2, 0.02], phone: 11 },
+  contact: { at: [0.4, 1.4, 1.6], turn: -0.36, tilt: 0.44, fit: 38, tall: 24, shift: [0, 0.22], phone: 19 },
 };
 
 /** How tall the whole town looks from above, in town units. */
@@ -30,7 +32,9 @@ const smooth = (x: number) => x * x * (3 - 2 * x);
 export type World = { dispose: () => void };
 
 export function createWorld(canvas: HTMLCanvasElement, options: { font: string; film: string; still: boolean }): World {
-  const phone = () => innerWidth < 768 || innerWidth < innerHeight * 0.9;
+  // The same rule as the "compact" screens in globals.css.
+  const compact = matchMedia("(width < 48rem) or (height < 35rem) or (aspect-ratio < 9/10)");
+  const phone = () => compact.matches;
   const small = phone();
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   // Shadows are drawn once and kept. Only moving things get a soft dot under them.
@@ -254,11 +258,14 @@ export function createWorld(canvas: HTMLCanvasElement, options: { font: string; 
   const look = new THREE.Vector2(0, 0);
   const ray = new THREE.Raycaster();
   const targets: Piece[] = [...t.pieces.filter((p) => p.userData.act), t.air, t.sail];
+  // On phones the three project buildings are buttons too.
+  const buildings = new Map<THREE.Object3D, Slug>([[t.depot, "orderflow"], [t.film.g, "vertex"], [t.stalls.g, "byway"]]);
+  const touchable = [...targets, ...(buildings.keys() as Iterable<Piece>)];
   let hoverCheck = false;
   let hello = 0;
   const pick = () => {
     ray.setFromCamera(mouse, camera);
-    const hit = ray.intersectObjects(targets, true)[0];
+    const hit = ray.intersectObjects(phone() ? touchable : targets, true)[0];
     let o: THREE.Object3D | null = hit?.object ?? null;
     while (o && !(o as Piece).userData.spring) o = o.parent;
     return o as Piece | null;
@@ -277,6 +284,12 @@ export function createWorld(canvas: HTMLCanvasElement, options: { font: string; 
     const p = pick();
     if (!p) return;
     p.userData.spring.v = 9;
+    const slug = buildings.get(p);
+    if (slug) {
+      // The first tap goes there, the next ones do what its button does.
+      if (here === slug) store.play(slug);
+      else document.getElementById(slug)?.scrollIntoView();
+    }
     if (p.userData.act === "van") honk();
     if (p.userData.act === "robot") hello = 2.6;
     dirty = true;
@@ -310,9 +323,49 @@ export function createWorld(canvas: HTMLCanvasElement, options: { font: string; 
   let views: View[] = [];
   let cover: [number, number] = [Infinity, Infinity];
   let covered = false;
+  /** The section the camera is looking at. */
+  let here = "home";
   let quality = 1;
   const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  const room: Record<string, { shift: number; dist: number }> = {};
+  const room: Record<string, { shift: [number, number]; dist: number }> = {};
+  /** Wide screens: sections with a [data-text] block show the whole town in the space under it. */
+  function fitText(h: number, top: (el: Element) => number) {
+    const end = document.documentElement.scrollHeight - innerHeight;
+    const lowest: Record<string, number> = {};
+    document.querySelectorAll<HTMLElement>("[data-view] [data-text]").forEach((el) => {
+      const name = el.closest<HTMLElement>("[data-view]")!.dataset.view!;
+      const under = Math.max(top(el) + el.offsetHeight - (name === "home" ? 0 : end), lowest[name] ?? 0);
+      lowest[name] = under;
+      const free = Math.max(innerHeight - under, 120);
+      const byWidth = SHOTS[name].fit / 2 / (tan * camera.aspect);
+      room[name] = { shift: [SHOTS[name].shift[0], (under + free / 2) / h - 0.5], dist: Math.max(byWidth, (TOWN_HEIGHT * h) / free / 2 / tan) };
+    });
+  }
+
+  /** Phones: the subject fills the space between the title and the buttons, or beside them when the phone is on its side. */
+  function fitPhone(w: number, h: number) {
+    const bar = (document.querySelector(".phone-bar")?.getBoundingClientRect().top ?? innerHeight) - 8;
+    const lid = document.querySelector<HTMLElement>("dialog[open]");
+    document.querySelectorAll<HTMLElement>("[data-scene]").forEach((el) => {
+      const name = el.closest<HTMLElement>("[data-view]")!.dataset.view!;
+      const s = SHOTS[name];
+      const start = el.getBoundingClientRect().top;
+      const text = el.querySelector("[data-scene-top]")!.getBoundingClientRect();
+      const foot = el.querySelector("[data-scene-bottom]")!.getBoundingClientRect();
+      let [x1, x2, y1, y2] = [0, w, text.bottom - start, foot.top - start];
+      if (lid) [y1, y2] = [60, innerHeight - lid.offsetHeight];
+      else if (w > innerHeight) {
+        [y1, y2] = [60, bar];
+        if (text.left + text.right < w) x1 = text.right;
+        else x2 = text.left;
+      }
+      const [fw, fh] = [x2 - x1, Math.max(y2 - y1, 90)];
+      const byWidth = (s.phone * w) / fw / 2 / (tan * camera.aspect);
+      const byHeight = (s.tall * h) / fh / 2 / tan;
+      room[name] = { shift: [(x1 + x2) / 2 / w - 0.5, (y1 + fh / 2) / h - 0.5], dist: Math.max(byWidth, byHeight) };
+    });
+  }
+
   function measure() {
     const top = (el: Element) => el.getBoundingClientRect().top + scrollY;
     views = [...document.querySelectorAll<HTMLElement>("[data-view]")].map((el) => ({ name: el.dataset.view!, mid: top(el) + el.offsetHeight / 2 }));
@@ -324,26 +377,9 @@ export function createWorld(canvas: HTMLCanvasElement, options: { font: string; 
     renderer.setPixelRatio(Math.min(devicePixelRatio, phone() ? 1.75 : 1.5) * quality);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    // Sections with a [data-text] block show the whole town in the space under it.
-    const end = document.documentElement.scrollHeight - innerHeight;
-    const lowest: Record<string, number> = {};
-    document.querySelectorAll<HTMLElement>("[data-view] [data-text]").forEach((el) => {
-      const name = el.closest<HTMLElement>("[data-view]")!.dataset.view!;
-      const under = Math.max(top(el) + el.offsetHeight - (name === "home" ? 0 : end), lowest[name] ?? 0);
-      lowest[name] = under;
-      const free = Math.max(innerHeight - under, 120);
-      room[name] = { shift: (under + free / 2) / h - 0.5, dist: (TOWN_HEIGHT * h) / free / 2 / tan };
-    });
-    // On phones each building sits in the space between the navbar and its card.
-    const bar = document.querySelector("header [data-solid]")?.getBoundingClientRect().height ?? 0;
-    document.querySelectorAll<HTMLElement>("[data-view] article").forEach((card) => {
-      const name = card.closest<HTMLElement>("[data-view]")!.dataset.view!;
-      delete room[name];
-      if (!phone()) return;
-      const screen = card.closest(".sticky")!.getBoundingClientRect();
-      const free = Math.max(card.getBoundingClientRect().top - screen.top - bar, 120);
-      room[name] = { shift: (bar + free / 2) / h - 0.5, dist: (SHOTS[name].tall * h) / free / 2 / tan };
-    });
+    for (const name in room) delete room[name];
+    if (phone()) fitPhone(w, h);
+    else fitText(h, top);
     dirty = true;
   }
 
@@ -351,9 +387,7 @@ export function createWorld(canvas: HTMLCanvasElement, options: { font: string; 
   const aim = new THREE.Vector3();
   const distance = (name: string) => {
     const s = SHOTS[name];
-    const byWidth = (phone() ? s.phone.fit : s.fit) / 2 / (tan * camera.aspect);
-    if (room[name]) return Math.max(byWidth, room[name].dist);
-    return phone() ? byWidth : Math.max(byWidth, s.tall / 2 / tan / 0.72);
+    return room[name]?.dist ?? Math.max(s.fit / 2 / (tan * camera.aspect), s.tall / 2 / tan / 0.72);
   };
 
   function moveCamera(dt: number) {
@@ -368,10 +402,8 @@ export function createWorld(canvas: HTMLCanvasElement, options: { font: string; 
     const A = SHOTS[a.name];
     const B = SHOTS[b.name];
     const mix = (p: number, q: number) => lerp(p, q, options.still ? Math.round(k) : k);
-    const sh = (name: string) => {
-      const s = phone() ? SHOTS[name].phone.shift : SHOTS[name].shift;
-      return room[name] ? [s[0], room[name].shift] : s;
-    };
+    const sh = (name: string) => room[name]?.shift ?? SHOTS[name].shift;
+    here = k > 0.5 ? b.name : a.name;
     aim.set(mix(A.at[0], B.at[0]), mix(A.at[1], B.at[1]), mix(A.at[2], B.at[2]));
     // Follow the van while it delivers.
     const s = store.get();

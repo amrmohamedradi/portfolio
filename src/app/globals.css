@@ -265,6 +265,207 @@ html[data-night="yes"] .nav-beam {
   }
 }
 
+/*
+  Phones: the town fills the screen. The name and CV float at the top, and the
+  buildings stand on a road at the bottom.
+*/
+.phone-top {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.4rem 1rem 0.55rem;
+  pointer-events: none;
+  transition:
+    background-color 200ms ease,
+    color 500ms ease;
+  & > * {
+    pointer-events: auto;
+  }
+  &[data-paper] {
+    background: var(--color-paper);
+    color: var(--color-ink) !important;
+  }
+}
+.phone-bar {
+  position: fixed;
+  inset: auto 0.75rem max(0.6rem, env(safe-area-inset-bottom));
+  z-index: 30;
+  max-width: 26rem;
+  margin-inline: auto;
+  border-radius: 1.25rem;
+}
+.phone-stop {
+  display: grid;
+  height: 2.75rem;
+  place-items: end center;
+  touch-action: manipulation;
+  & > svg {
+    width: min(2.6rem, 82%);
+    transform-origin: bottom;
+    transform: scale(0.8);
+  }
+  &[aria-current] > svg {
+    transform: scale(1.14);
+  }
+  &:active > svg {
+    transform: scale(0.9, 0.7);
+  }
+}
+.scene {
+  position: relative;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 3.6rem 1.25rem 6.1rem;
+  text-align: center;
+  pointer-events: none;
+}
+/* A phone on its side: the title and buttons share a card next to the town. */
+@media (orientation: landscape) and (height < 35rem) {
+  .scene {
+    top: 3.6rem;
+    left: 0.75rem;
+    width: 20rem;
+    height: calc(100% - 4.2rem);
+    padding: 1.1rem 1.1rem 1.2rem;
+    border-radius: 1.5rem;
+    background: var(--color-white);
+    color: var(--color-ink);
+    text-align: left;
+    & .btn-plain {
+      background: var(--color-foam);
+    }
+  }
+  .phone-bar {
+    left: 21.75rem;
+  }
+}
+.scene-top {
+  transition: opacity 200ms ease;
+}
+.scene:has(dialog[open]) .scene-top {
+  opacity: 0;
+}
+.scene-bottom {
+  display: flex;
+  width: 100%;
+  max-width: 24.5rem;
+  gap: 0.65rem;
+  margin-inline: auto;
+  & > * {
+    pointer-events: auto;
+  }
+}
+@media (width < 48rem) or (height < 35rem) or (aspect-ratio < 9/10) {
+  html {
+    scroll-padding-top: 0;
+    scroll-snap-type: y mandatory;
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+}
+@media (width >= 48rem) and (height >= 35rem) and (aspect-ratio >= 9/10) {
+  .phone-top,
+  .phone-bar,
+  .scene {
+    display: none;
+  }
+}
+/* Titles fade while the camera is between two places. */
+@keyframes scene {
+  0%,
+  24%,
+  76%,
+  100% {
+    opacity: 0;
+  }
+  42%,
+  58% {
+    opacity: 1;
+  }
+}
+@supports (animation-timeline: view()) {
+  .scene {
+    animation: scene linear both;
+    animation-timeline: view();
+  }
+}
+
+/* Details on phones */
+.sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 34rem;
+  max-height: 68svh;
+  margin: 0 auto;
+  border: 0;
+  padding: 0;
+  border-radius: 1.75rem 1.75rem 0 0;
+  background: var(--color-white);
+  color: var(--color-ink);
+  text-align: left;
+  pointer-events: auto;
+  transform: translateY(100%);
+  transition:
+    transform 260ms var(--ease-out),
+    overlay 260ms allow-discrete,
+    display 260ms allow-discrete;
+  &[open] {
+    display: flex;
+    flex-direction: column;
+    transform: none;
+    transition-duration: 380ms;
+    @starting-style {
+      transform: translateY(100%);
+    }
+  }
+  &::backdrop {
+    background: transparent;
+  }
+}
+
+/* Rows that open with a tap */
+.fold {
+  border-top: 1px solid oklch(28.5% 0.095 268 / 0.15);
+  & > summary {
+    display: flex;
+    min-height: 3.5rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+    &::-webkit-details-marker {
+      display: none;
+    }
+    &::after {
+      content: "";
+      flex: none;
+      width: 0.6rem;
+      height: 0.6rem;
+      margin-right: 0.4rem;
+      border: solid currentColor;
+      border-width: 0 2.5px 2.5px 0;
+      transform: translateY(-0.15rem) rotate(45deg);
+      transition: transform 200ms var(--ease-out);
+    }
+  }
+  &[open] {
+    padding-bottom: 1.25rem;
+    & > summary::after {
+      transform: translateY(0.1rem) rotate(225deg);
+    }
+  }
+}
+
 /* The project buildings in the menus */
 .street {
   --lot: 7.5rem;
@@ -354,7 +555,7 @@ html[data-night="yes"] .on-sea {
   }
 }
 
-/* Phone menu */
+/* Projects menu */
 .menu {
   position: fixed;
   inset: 0 0 auto auto;
@@ -432,6 +633,8 @@ html[data-night="yes"] .on-sea {
   .nav-van *,
   .nav-arrow,
   .building,
+  .sheet,
+  .phone-top,
   .on-sea {
     transition-duration: 1ms;
   }

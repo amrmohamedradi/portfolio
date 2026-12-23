@@ -158,11 +158,11 @@ export const projects: Project[] = [
 
 /** Access rules written on the Byway API controllers. */
 export const bywayRules = [
-  { action: "Browse courses", short: "Browse", route: "GET /api/course", guest: true, user: true, admin: true },
-  { action: "Add to cart", short: "Cart", route: "POST /api/cart/{courseId}", guest: false, user: true, admin: false },
-  { action: "Check out", short: "Pay", route: "POST /api/order/checkout", guest: false, user: true, admin: true },
-  { action: "Create a course", short: "Create", route: "POST /api/course", guest: false, user: false, admin: true },
-  { action: "Open the dashboard", short: "Stats", route: "GET /api/dashboard", guest: false, user: false, admin: true },
+  { action: "Browse courses", route: "GET /api/course", guest: true, user: true, admin: true },
+  { action: "Add to cart", route: "POST /api/cart/{courseId}", guest: false, user: true, admin: false },
+  { action: "Check out", route: "POST /api/order/checkout", guest: false, user: true, admin: true },
+  { action: "Create a course", route: "POST /api/course", guest: false, user: false, admin: true },
+  { action: "Open the dashboard", route: "GET /api/dashboard", guest: false, user: false, admin: true },
 ];
 
 /** Results returned by the live Vertex search. */
@@ -238,6 +238,9 @@ export const stack: { group: string; items: { name: string; in: Place[] }[] }[] 
     ],
   },
 ];
+
+/** Shown first on phones. The full list opens with a tap. */
+export const topTools = ["C#", "ASP.NET Core", "EF Core", "SQL Server", "React", "TypeScript", "Next.js", "RabbitMQ"];
 
 export const experience = [
   {

@@ -1,7 +1,35 @@
 import type { Slug } from "@/content/site";
 
-/* Small drawings of the three project buildings in the town. */
-const art: Record<Slug, React.ReactNode> = {
+export type BuildingName = Slug | "home" | "about" | "contact";
+
+/* Small drawings of the buildings in the town. */
+const art: Record<BuildingName, React.ReactNode> = {
+  home: (
+    <>
+      <path d="M64 10h9v20h-9z" fill="#fffaf2" />
+      <path d="M20 38h56v38H20z" fill="#ff93b4" />
+      <path d="M48 6 88 42H8z" fill="#17265a" />
+      <path d="M41 52h14v24H41z" fill="#17265a" />
+      <path d="M26 50h10v10H26zM60 50h10v10H60z" fill="#a9e0ff" />
+    </>
+  ),
+  about: (
+    <>
+      <path d="M34 26v-8a6 6 0 0 1 6-6h16a6 6 0 0 1 6 6v8" fill="none" stroke="#17265a" strokeWidth="6" />
+      <rect x="10" y="24" width="76" height="52" rx="7" fill="#ffc83a" />
+      <path d="M10 44h76v7H10z" fill="#17265a" />
+      <rect x="41" y="39" width="14" height="17" rx="3" fill="#fffaf2" />
+    </>
+  ),
+  contact: (
+    <>
+      <path d="M43 50h10v26H43z" fill="#94603f" />
+      <path d="M12 52V32a18 18 0 0 1 18-18h36a18 18 0 0 1 18 18v20z" fill="#f4492f" />
+      <path d="M12 52V32a18 18 0 0 1 36 0v20z" fill="#cf3420" />
+      <path d="M20 34h20v5H20z" fill="#17265a" />
+      <path d="M66 30V8h14v9h-9v13z" fill="#ffc83a" />
+    </>
+  ),
   orderflow: (
     <>
       <path d="M22 8h9v26h-9z" fill="#fffaf2" />
@@ -43,10 +71,10 @@ const art: Record<Slug, React.ReactNode> = {
   ),
 };
 
-export function Building({ slug }: { slug: Slug }) {
+export function Building({ name }: { name: BuildingName }) {
   return (
     <svg viewBox="0 0 96 76" className="building w-full" aria-hidden="true">
-      {art[slug]}
+      {art[name]}
     </svg>
   );
 }

@@ -9,7 +9,7 @@ export function ProjectStreet({ active, onPick }: { active: string; onPick: () =
       {projects.map((project) => (
         <li key={project.slug}>
           <Link href={`/#${project.slug}`} onClick={onPick} aria-current={active === project.slug ? "true" : undefined} className="street-lot">
-            <Building slug={project.slug} />
+            <Building name={project.slug} />
             <span className="toy">{project.name}</span>
           </Link>
         </li>

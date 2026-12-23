@@ -164,7 +164,7 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
               </span>
             </Link>
           </main>
-          <footer className="bg-ink py-20 text-white md:py-28">
+          <footer className="bg-ink py-20 text-white compact:pb-36 roomy:py-28">
             <div className="shell">
               <Contact title="Want to talk about it?" />
             </div>

@@ -19,6 +19,8 @@ npm run build
 | Buildings, trees, robot, van | `src/world/town.ts` |
 | Camera position for each section | `SHOTS` in `src/world/world.ts` |
 | Navbar, its links and the little van | `src/components/header.tsx`, `nav-van.tsx` |
+| Phone design: scenes, bottom bar, details sheet | `src/components/phone/` |
+| Tools shown first on phones | `topTools` in `src/content/site.ts` |
 | Order of the home page sections | `src/app/page.tsx` |
 | Project pages | `src/app/work/[slug]/page.tsx` |
 | Pictures shown where 3D cannot run | `src/assets/town/` |

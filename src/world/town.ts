@@ -449,7 +449,7 @@ export function buildTown(mats: Materials, font: string) {
     bar.g, ...film.cars, ...extra, truck.g, ...trees,
   ];
   root.add(land, ...pieces, ...stop.ticks, ...queue);
-  return { root, land, letters, bar, film, stalls, stop, mill, bot, truck, trees, air, sail, clouds, queue, pieces };
+  return { root, land, letters, bar, depot: depotPiece, film, stalls, stop, mill, bot, truck, trees, air, sail, clouds, queue, pieces };
 }
 
 export type Town = ReturnType<typeof buildTown>;

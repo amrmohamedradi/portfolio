@@ -58,7 +58,7 @@ export function TownStage() {
   return (
     <div className="fixed inset-x-0 top-0 h-lvh overflow-hidden bg-sea" aria-hidden="true">
       {mode === "picture" ? (
-        <div className="absolute inset-x-0 bottom-0 h-[46%] md:h-full md:translate-y-[9%]">
+        <div className="absolute inset-x-0 compact:portrait:top-[27%] compact:portrait:h-[46%] compact:portrait:mask-b-from-85% compact:landscape:inset-y-0 compact:landscape:left-80 roomy:bottom-0 roomy:h-full roomy:translate-y-[9%]">
           <Image src={picture} alt="" fill placeholder="blur" sizes="100vw" className="object-cover object-bottom" />
         </div>
       ) : (
